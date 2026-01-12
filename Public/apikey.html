@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Generate API Key</h2>
+<button onclick="generate()">Generate</button>
+
+<p id="key"></p>
+
+<script>
+async function generate() {
+  const token = localStorage.getItem('token')
+
+  const res = await fetch('/api/apikey/generate', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  })
+
+  const data = await res.json()
+  localStorage.setItem('apiKey', data.apiKey)
+  key.innerText = data.apiKey
+
+  setTimeout(() => {
+    window.location.href = "index.html"
+  }, 1000)
+}
+</script>
+</body>
+</html>

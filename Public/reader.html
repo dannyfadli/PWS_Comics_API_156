@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Baca Komik</h1>
+  <div id="pages"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search)
+    const chapterId = params.get("chapterId")
+
+    fetch(`http://localhost:3000/api/chapters/${chapterId}/pages`)
+      .then(res => res.json())
+      .then(data => {
+        const el = document.getElementById("pages")
+        data.forEach(p => {
+          el.innerHTML += `<img src="http://localhost:3000${p.imageUrl}" width="400"><br>`
+        })
+      })
+  </script>
+</body>
+</html>

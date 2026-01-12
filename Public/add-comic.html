@@ -1,0 +1,24 @@
+<h2>Tambah Komik</h2>
+<input id="title" placeholder="Judul">
+<input id="author" placeholder="Author">
+<input id="genre" placeholder="Genre">
+<textarea id="description"></textarea>
+<button onclick="submitComic()">Simpan</button>
+
+<script>
+function submitComic() {
+  fetch("http://localhost:3000/api/comics", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer JWT_ADMIN"
+    },
+    body: JSON.stringify({
+      title: title.value,
+      author: author.value,
+      genre: genre.value,
+      description: description.value
+    })
+  })
+}
+</script>

@@ -1,0 +1,22 @@
+<h2>Tambah Chapter</h2>
+<input id="comicId" placeholder="Comic ID">
+<input id="title" placeholder="Judul Chapter">
+<input id="number" placeholder="Nomor Chapter">
+<button onclick="submitChapter()">Simpan</button>
+
+<script>
+function submitChapter() {
+  fetch("http://localhost:3000/api/chapters", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer JWT_ADMIN"
+    },
+    body: JSON.stringify({
+      comicId: comicId.value,
+      title: title.value,
+      chapterNumber: number.value
+    })
+  })
+}
+</script>

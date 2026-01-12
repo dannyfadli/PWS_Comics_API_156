@@ -1,0 +1,22 @@
+<h2>Upload Halaman</h2>
+<input id="chapterId" placeholder="Chapter ID">
+<input id="pageNumber" placeholder="Page Number">
+<input type="file" id="image">
+<button onclick="upload()">Upload</button>
+
+<script>
+function upload() {
+  const form = new FormData()
+  form.append("chapterId", chapterId.value)
+  form.append("pageNumber", pageNumber.value)
+  form.append("image", image.files[0])
+
+  fetch("http://localhost:3000/api/pages/upload", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer JWT_ADMIN"
+    },
+    body: form
+  })
+}
+</script>

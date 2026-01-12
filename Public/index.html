@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Daftar Komik</h2>
+<div id="list"></div>
+<button onclick="logout()">Logout</button>
+
+<script>
+const token = localStorage.getItem('token')
+if (!token) location.href = "login.html"
+
+const apiKey = localStorage.getItem('apiKey')
+if (!apiKey) location.href = "apikey.html"
+
+async function load() {
+  const res = await fetch('/api/comics', {
+    headers: { 'x-api-key': apiKey }
+  })
+
+  const comics = await res.json()
+  list.innerHTML = comics.map(c => `<p>${c.title}</p>`).join('')
+}
+
+function logout() {
+  localStorage.clear()
+  location.href = "login.html"
+}
+
+load()
+</script>
+</body>
+</html>

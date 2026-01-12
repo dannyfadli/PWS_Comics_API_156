@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Daftar Chapter</h1>
+  <div id="chapters"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search)
+    const comicId = params.get("comicId")
+
+    fetch(`http://localhost:3000/api/comics/${comicId}/chapters`)
+      .then(res => res.json())
+      .then(data => {
+        const el = document.getElementById("chapters")
+        data.forEach(ch => {
+          el.innerHTML += `
+            <a href="reader.html?chapterId=${ch.id}">
+              Chapter ${ch.chapterNumber} - ${ch.title}
+            </a><br>
+          `
+        })
+      })
+  </script>
+</body>
+</html>
