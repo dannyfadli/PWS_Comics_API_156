@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Comic Search</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h2>Comic Search</h2>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="search-box">
+  <input type="text" id="keyword" placeholder="Cari manga...">
+  <button onclick="search()">Search</button>
+</div>
+
+<div id="result" class="grid"></div>
+
+<script>
+const token = localStorage.getItem('token')
+if (!token) window.location.href = 'index.html'
+
+async function search() {
+  const q = document.getElementById('keyword').value
+
+  const res = await fetch(`http://localhost:3001/api/manga/search?q=${q}`, {
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  })
+
+  const data = await res.json()
+  const result = document.getElementById('result')
+  result.innerHTML = ''
+
+  data.data.forEach(manga => {
+    result.innerHTML += `
+      <div class="card">
+        <img src="${manga.cover}" />
+        <h4>${manga.title}</h4>
+        <button onclick="openManga('${manga.id}')">Baca</button>
+      </div>
+    `
+  })
+}
+
+function openManga(id) {
+  window.location.href = `reader.html?id=${id}`
+}
+
+function logout() {
+  localStorage.removeItem('token')
+  window.location.href = 'index.html'
+}
+</script>
+
+</body>
+</html>

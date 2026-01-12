@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Comics</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="card">
+    <h2>Daftar Komik</h2>
+    <div class="list" id="list"></div>
+    <a href="dashboard.html">Kembali</a>
+  </div>
+
+<script>
+async function load() {
+  const apiKey = localStorage.getItem('apiKey')
+  const res = await fetch('/api/comics/comics', {
+    headers: { 'x-api-key': apiKey }
+  })
+  const data = await res.json()
+  data.forEach(c => {
+    list.innerHTML += `<div>${c.title}</div>`
+  })
+}
+load()
+</script>
+</body>
+</html>
