@@ -1,34 +1,36 @@
 const express = require('express')
-const { Comic } = require('../models')
-const auth = require('../middleware/auth')
-const adminOnly = require('../middleware/adminOnly')
+const axios = require('axios')
 const apiKeyAuth = require('../middleware/apiKeyAuth')
-
 
 const router = express.Router()
 
-// USER: lihat daftar komik (pakai API Key)
 router.get('/comics', apiKeyAuth, async (req, res) => {
-  const comics = await Comic.findAll()
-  res.json(comics)
-})
+  try {
+    const response = await axios.get(
+      'https://api.mangadex.org/manga',
+      {
+        params: {
+          limit: 12,
+          availableTranslatedLanguage: ['en'],
+          order: { relevance: 'desc' }
+        },
+        headers: {
+          'User-Agent': 'comic-app/1.0'
+        }
+      }
+    )
 
-// ADMIN: tambah komik
-router.post('/comics', auth, adminOnly, async (req, res) => {
-  const comic = await Comic.create(req.body)
-  res.json(comic)
-})
+    const mangas = response.data.data.map(m => ({
+      id: m.id,
+      title: m.attributes.title.en || 'No Title',
+      cover: null
+    }))
 
-// ADMIN: update komik
-router.put('/comics/:id', auth, adminOnly, async (req, res) => {
-  await Comic.update(req.body, { where: { id: req.params.id } })
-  res.json({ message: "Comic updated" })
-})
-
-// ADMIN: hapus komik
-router.delete('/comics/:id', auth, adminOnly, async (req, res) => {
-  await Comic.destroy({ where: { id: req.params.id } })
-  res.json({ message: "Comic deleted" })
+    res.json(mangas)
+  } catch (err) {
+    console.error(err.message)
+    res.status(500).json({ error: 'Failed to fetch manga' })
+  }
 })
 
 module.exports = router

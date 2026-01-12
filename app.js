@@ -16,7 +16,8 @@ app.use('/api/apikey', require('./routes/apikey'))
 app.use('/api/comics', require('./routes/comics'))
 app.use('/api/chapters', require('./routes/chapter'))
 app.use('/api/pages', require('./routes/pages'))
-
+const comicsRoute = require('./routes/comics')
+app.use('/api/comics', comicsRoute)
 app.use('/api/mangadex', mangadexRoutes)
 
 app.listen(3000, () => {

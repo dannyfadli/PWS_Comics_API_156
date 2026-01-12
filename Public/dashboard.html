@@ -1,59 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>Comic Search</title>
+  <title>Dashboard</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-<header>
-  <h2>Comic Search</h2>
-  <button onclick="logout()">Logout</button>
-</header>
-
-<div class="search-box">
-  <input type="text" id="keyword" placeholder="Cari manga...">
-  <button onclick="search()">Search</button>
-</div>
-
-<div id="result" class="grid"></div>
+  <div class="card">
+    <h2>API Key</h2>
+    <button onclick="generate()">Generate API Key</button>
+    <p id="key" style="word-break:break-all;margin-top:10px"></p>
+    <a href="comics.html">Baca Komik</a>
+  </div>
 
 <script>
-const token = localStorage.getItem('token')
-if (!token) window.location.href = 'index.html'
+async function generate() {
+  const token = localStorage.getItem('token')
 
-async function search() {
-  const q = document.getElementById('keyword').value
+  if (!token) {
+    alert('Token tidak ditemukan, silakan login ulang')
+    location.href = 'index.html'
+    return
+  }
 
-  const res = await fetch(`http://localhost:3001/api/manga/search?q=${q}`, {
+  const res = await fetch('/api/apikey/generate', {
+    method: 'POST',
     headers: {
       'Authorization': 'Bearer ' + token
     }
   })
 
   const data = await res.json()
-  const result = document.getElementById('result')
-  result.innerHTML = ''
+  console.log(data)
 
-  data.data.forEach(manga => {
-    result.innerHTML += `
-      <div class="card">
-        <img src="${manga.cover}" />
-        <h4>${manga.title}</h4>
-        <button onclick="openManga('${manga.id}')">Baca</button>
-      </div>
-    `
-  })
-}
+  if (!res.ok) {
+    alert(data.error || 'Unauthorized')
+    return
+  }
 
-function openManga(id) {
-  window.location.href = `reader.html?id=${id}`
-}
-
-function logout() {
-  localStorage.removeItem('token')
-  window.location.href = 'index.html'
+  localStorage.setItem('apiKey', data.apiKey)
+  document.getElementById('key').innerText = data.apiKey
 }
 </script>
 

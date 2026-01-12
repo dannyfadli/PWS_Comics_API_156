@@ -1,28 +1,74 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Comics</title>
+  <meta charset="UTF-8">
+  <title>Daftar Komik</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="card">
-    <h2>Daftar Komik</h2>
-    <div class="list" id="list"></div>
-    <a href="dashboard.html">Kembali</a>
-  </div>
+
+<div class="card">
+  <h2>📖 Daftar Komik</h2>
+
+  <div id="status" style="text-align:center;margin-bottom:10px"></div>
+
+  <div class="list" id="list"></div>
+
+  <a href="dashboard.html">⬅ Kembali ke Dashboard</a>
+</div>
 
 <script>
-async function load() {
-  const apiKey = localStorage.getItem('apiKey')
-  const res = await fetch('/api/comics/comics', {
-    headers: { 'x-api-key': apiKey }
-  })
-  const data = await res.json()
-  data.forEach(c => {
-    list.innerHTML += `<div>${c.title}</div>`
-  })
+const list = document.getElementById('list')
+const status = document.getElementById('status')
+
+const apiKey = localStorage.getItem('apiKey')
+if (!apiKey) {
+  alert('API Key tidak ditemukan, silakan login ulang')
+  window.location.href = 'index.html'
 }
-load()
+
+async function loadComics() {
+  try {
+    list.innerHTML = ''
+    status.innerHTML = '🔄 Loading manga...'
+
+    const res = await fetch('http://localhost:3001/api/comics/comics', {
+      headers: {
+        'x-api-key': apiKey
+      }
+    })
+
+    if (!res.ok) throw new Error('Gagal')
+
+    const data = await res.json()
+    status.innerHTML = ''
+
+    if (!data || data.length === 0) {
+      status.innerHTML = '❌ Manga tidak ditemukan'
+      return
+    }
+
+    data.forEach(c => {
+      const item = document.createElement('div')
+      item.innerHTML = `
+        <strong>${c.title}</strong><br>
+        <button onclick="read('${c.id}')">📖 Baca</button>
+      `
+      list.appendChild(item)
+    })
+
+  } catch (err) {
+    console.error(err)
+    status.innerHTML = '⚠️ Gagal memuat manga'
+  }
+}
+
+function read(id) {
+  window.location.href = `reader.html?id=${id}`
+}
+
+loadComics()
 </script>
+
 </body>
 </html>
